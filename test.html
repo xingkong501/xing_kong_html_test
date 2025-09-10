@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高数第一章：函数、极限与连续</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --accent: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f9f9f9;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .nav-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        h3 {
+            color: var(--dark);
+            margin: 1.5rem 0 1rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        .math {
+            overflow-x: auto;
+            padding: 1rem;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            margin: 1rem 0;
+            font-size: 1.2rem;
+        }
+
+        .visualization {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 2rem 0;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+
+        label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+        }
+
+        .value-display {
+            text-align: center;
+            font-family: monospace;
+            margin-top: 0.5rem;
+        }
+
+        .example {
+            background-color: #e8f4fc;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .example h4 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .interactive-demo {
+            background-color: #f0f7ff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .limit-point {
+            background-color: var(--accent);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .tangent-line {
+            border-top: 2px dashed var(--accent);
+        }
+
+        .discontinuous-point {
+            background-color: var(--accent);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .discontinuous-hole {
+            background-color: white;
+            border: 2px solid var(--accent);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+            background-color: var(--dark);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .nav-item {
+                padding: 0.8rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>高等数学第一章：函数、极限与连续</h1>
+        <p>本不成熟网页仅限许潇宝宝查看哦~</p>
+    </header>
+
+    <div class="container">
+        <div class="nav">
+            <div class="nav-item active" data-target="functions">函数基础</div>
+            <div class="nav-item" data-target="limits">极限概念</div>
+            <div class="nav-item" data-target="continuity">连续性</div>
+            <div class="nav-item" data-target="applications">应用示例</div>
+        </div>
+
+        <!-- 函数部分 -->
+        <section id="functions" class="content-section active">
+            <h2>函数的基本概念</h2>
+            <p>函数是数学中描述两个集合之间对应关系的工具。简单来说，函数接受一个输入值（自变量），并按照特定规则产生一个输出值（因变量）。</p>
+
+            <div class="math">
+                \( f: X \to Y \)
+            </div>
+
+            <p>其中，X称为定义域，Y称为值域。对于X中的每一个元素x，函数f将其映射到Y中的唯一元素y，记作y = f(x)。</p>
+
+            <h3>常见函数类型</h3>
+            <ul>
+                <li>线性函数：\( f(x) = kx + b \)</li>
+                <li>二次函数：\( f(x) = ax^2 + bx + c \)</li>
+                <li>三角函数：\( \sin(x), \cos(x), \tan(x) \)</li>
+                <li>指数函数：\( f(x) = a^x \)</li>
+                <li>对数函数：\( f(x) = \log_a(x) \)</li>
+            </ul>
+
+            <div class="visualization">
+                <h3>函数图像探索</h3>
+                <div class="chart-container">
+                    <canvas id="functionChart"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="functionType">选择函数类型:</label>
+                        <select id="functionType">
+                            <option value="linear">线性函数</option>
+                            <option value="quadratic">二次函数</option>
+                            <option value="sin">正弦函数</option>
+                            <option value="exp">指数函数</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="paramA">参数 a:</label>
+                        <input type="range" id="paramA" min="-5" max="5" step="0.1" value="1">
+                        <div class="value-display" id="paramAValue">1</div>
+                    </div>
+                    <div class="control-group">
+                        <label for="paramB">参数 b:</label>
+                        <input type="range" id="paramB" min="-5" max="5" step="0.1" value="0">
+                        <div class="value-display" id="paramBValue">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="example">
+                <h4>实际例子: 自由落体运动</h4>
+                <p>物体自由落体的距离与时间的关系可以用二次函数描述：</p>
+                <div class="math">
+                    \( s(t) = \frac{1}{2}gt^2 \)
+                </div>
+                <p>其中g是重力加速度(约9.8 m/s²)，t是时间。这展示了函数如何描述现实世界中的现象。</p>
+            </div>
+        </section>
+
+        <!-- 极限部分 -->
+        <section id="limits" class="content-section">
+            <h2>极限的概念</h2>
+            <p>极限是微积分的基础概念，描述函数在自变量接近某个值时的行为。</p>
+
+            <div class="math">
+                \( \lim_{x \to a} f(x) = L \)
+            </div>
+
+            <p>表示当x无限接近a时，函数f(x)的值无限接近L。注意，函数在a点不一定有定义，我们只关心x接近a时的趋势。</p>
+
+            <div class="visualization">
+                <h3>极限可视化</h3>
+                <div class="chart-container">
+                    <canvas id="limitChart"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="limitFunction">选择函数:</label>
+                        <select id="limitFunction">
+                            <option value="simple">f(x) = (x² - 1)/(x - 1)</option>
+                            <option value="sinx/x">f(x) = sin(x)/x</option>
+                            <option value="discontinuous">分段函数</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="approachment">趋近方式:</label>
+                        <select id="approachment">
+                            <option value="both">双侧趋近</option>
+                            <option value="left">左侧趋近</option>
+                            <option value="right">右侧趋近</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="epsilon">ε (精度):</label>
+                        <input type="range" id="epsilon" min="0.01" max="1" step="0.01" value="0.2">
+                        <div class="value-display" id="epsilonValue">0.2</div>
+                    </div>
+                </div>
+                <button id="animateLimit" class="btn">播放极限动画</button>
+            </div>
+
+            <div class="example">
+                <h4>重要极限</h4>
+                <p>微积分中有两个特别重要的极限：</p>
+                <div class="math">
+                    \( \lim_{x \to 0} \frac{\sin x}{x} = 1 \)
+                </div>
+                <div class="math">
+                    \( \lim_{x \to \infty} \left(1 + \frac{1}{x}\right)^x = e \)
+                </div>
+                <p>这些极限在推导许多微积分公式中起到关键作用。</p>
+            </div>
+        </section>
+
+        <!-- 连续性部分 -->
+        <section id="continuity" class="content-section">
+            <h2>函数的连续性</h2>
+            <p>函数在某点连续需要满足三个条件：</p>
+            <ol>
+                <li>函数在该点有定义</li>
+                <li>函数在该点的极限存在</li>
+                <li>函数值等于极限值</li>
+            </ol>
+
+            <div class="math">
+                \( \lim_{x \to a} f(x) = f(a) \)
+            </div>
+
+            <p>直观上，连续函数的图像是一条不间断的曲线，可以用笔不离开纸面一笔画出。</p>
+
+            <div class="visualization">
+                <h3>连续与不连续函数对比</h3>
+                <div class="chart-container">
+                    <canvas id="continuityChart"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="continuityType">选择函数类型:</label>
+                        <select id="continuityType">
+                            <option value="continuous">连续函数</option>
+                            <option value="jump">跳跃间断</option>
+                            <option value="removable">可去间断</option>
+                            <option value="infinite">无穷间断</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-demo">
+                <h4>连续性的重要性</h4>
+                <p>连续函数具有许多良好的性质，例如中间值定理：如果函数f在闭区间[a, b]上连续，那么对于f(a)和f(b)之间的任意值y，总存在c∈[a, b]使得f(c)=y。</p>
+                <p>尝试调整下面的区间和函数，观察中间值定理的应用：</p>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="ivtFunction">函数:</label>
+                        <select id="ivtFunction">
+                            <option value="poly">多项式函数 f(x) = x³ - 3x</option>
+                            <option value="sin">正弦函数 f(x) = sin(x)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="ivtA">起点 a:</label>
+                        <input type="range" id="ivtA" min="-5" max="5" step="0.1" value="0">
+                        <div class="value-display" id="ivtAValue">0</div>
+                    </div>
+                    <div class="control-group">
+                        <label for="ivtB">终点 b:</label>
+                        <input type="range" id="ivtB" min="-5" max="5" step="0.1" value="3">
+                        <div class="value-display" id="ivtBValue">3</div>
+                    </div>
+                    <div class="control-group">
+                        <label for="ivtY">目标值 y:</label>
+                        <input type="range" id="ivtY" min="-5" max="5" step="0.1" value="1">
+                        <div class="value-display" id="ivtYValue">1</div>
+                    </div>
+                </div>
+                <button id="demoIVT" class="btn">演示中间值定理</button>
+                <div id="ivtResult" class="math" style="margin-top: 1rem;"></div>
+            </div>
+        </section>
+
+        <!-- 应用部分 -->
+        <section id="applications" class="content-section">
+            <h2>极限与连续的应用</h2>
+            <p>极限和连续的概念不仅在数学中重要，在物理、工程、经济学等领域也有广泛应用。</p>
+
+            <h3>瞬时速度</h3>
+            <p>在物理学中，瞬时速度是位置函数对时间的导数，通过极限概念定义：</p>
+            <div class="math">
+                \( v(t) = \lim_{\Delta t \to 0} \frac{s(t + \Delta t) - s(t)}{\Delta t} \)
+            </div>
+
+            <h3>经济学中的边际分析</h3>
+            <p>在经济学中，边际成本表示产量增加一个单位时总成本的变化量，也是通过极限定义：</p>
+            <div class="math">
+                \( MC(x) = \lim_{\Delta x \to 0} \frac{C(x + \Delta x) - C(x)}{\Delta x} \)
+            </div>
+
+            <div class="visualization">
+                <h3>切线斜率可视化</h3>
+                <div class="chart-container">
+                    <canvas id="applicationChart"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="appFunction">选择函数:</label>
+                        <select id="appFunction">
+                            <option value="quadratic">二次函数 f(x) = x²</option>
+                            <option value="cubic">三次函数 f(x) = x³ - 2x</option>
+                            <option value="sin">正弦函数 f(x) = sin(x)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="tangentPoint">切点位置:</label>
+                        <input type="range" id="tangentPoint" min="-5" max="5" step="0.1" value="0">
+                        <div class="value-display" id="tangentPointValue">0</div>
+                    </div>
+                    <div class="control-group">
+                        <label for="delta">Δx (变化量):</label>
+                        <input type="range" id="delta" min="0.01" max="2" step="0.01" value="0.5">
+                        <div class="value-display" id="deltaValue">0.5</div>
+                    </div>
+                </div>
+                <button id="showTangent" class="btn">显示切线和割线</button>
+                <div id="slopeInfo" class="math" style="margin-top: 1rem;"></div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>高数第一章：函数、极限与连续 - 功能尚未完善，请宝宝耐心等待哦~</p>
+        <p>© 设计用于许潇宝宝查看</p>
+    </footer>
+
+    <script>
+        // 导航功能
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 更新导航激活状态
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                this.classList.add('active');
+
+                // 显示对应内容
+                const targetId = this.getAttribute('data-target');
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(targetId).classList.add('active');
+
+                // 更新当前活动部分的图表
+                updateActiveCharts();
+            });
+        });
+
+        // 参数控制显示
+        const sliders = document.querySelectorAll('input[type="range"]');
+        sliders.forEach(slider => {
+            const valueDisplay = document.getElementById(slider.id + 'Value');
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value;
+                updateCharts(); // 当参数变化时更新图表
+            });
+        });
+
+        // 下拉选择框事件监听
+        document.querySelectorAll('select').forEach(select => {
+            select.addEventListener('change', updateCharts);
+        });
+
+        // 初始化所有图表
+        const functionCtx = document.getElementById('functionChart').getContext('2d');
+        const limitCtx = document.getElementById('limitChart').getContext('2d');
+        const continuityCtx = document.getElementById('continuityChart').getContext('2d');
+        const applicationCtx = document.getElementById('applicationChart').getContext('2d');
+
+        // 函数图表
+        let functionChart = new Chart(functionCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'f(x)',
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    showLine: true,
+                    fill: false,
+                    data: []
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'center',
+                        title: {
+                            display: true,
+                            text: 'x'
+                        },
+                        grid: {
+                            color: '#eee'
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        position: 'center',
+                        title: {
+                            display: true,
+                            text: 'f(x)'
+                        },
+                        grid: {
+                            color: '#eee'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                }
+            }
+        });
+
+        // 极限图表
+        let limitChart = new Chart(limitCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    {
+                        label: '函数曲线',
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        showLine: true,
+                        fill: false,
+                        data: []
+                    },
+                    {
+                        label: '趋近点',
+                        borderColor: '#e74c3c',
+                        backgroundColor: '#e74c3c',
+                        pointRadius: 4,
+                        showLine: false,
+                        data: []
+                    },
+                    {
+                        label: '极限值',
+                        borderColor: '#2ecc71',
+                        backgroundColor: '#2ecc71',
+                        pointRadius: 6,
+                        showLine: false,
+                        data: []
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'center',
+                        title: {
+                            display: true,
+                            text: 'x'
+                        },
+                        grid: {
+                            color: '#eee'
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        position: 'center',
+                        title: {
+                            display: true,
+                            text: 'f(x)'
+                        },
+                        grid: {
+                            color: '#eee'
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                }
+            }
+        });
+
+        // 连续性图表
+        let continuityChart = new Chart(continuityCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    {
+                        label: '函数曲线',
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        showLine: true,
+                        fill: false,
+                        data: []
+                    },
+                    {
+                        label: '间断点',
+                        borderColor: '#e74c3c',
+                        backgroundColor: '#e74c3c',
+                        pointRadius: 4,
+                        showLine: false,
+                        data: []
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'center',
+                        title: {
+                            display: true,
+                            text: 'x'
+                        },
+                        grid: {
+                            color: '#eee'
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        position: 'center',
+                        title: {
+                            display: true,
+                            text: 'f(x)'
+                        },
+                        grid: {
+                            color: '#eee'
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                }
+            }
+        });
+
+        // 应用图表
+        let applicationChart = new Chart(applicationCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    {
+                        label: '函数曲线',
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        showLine: true,
+                        fill: false,
+                        data: []
+                    },
+                    {
+                        label: '切点',
+                        borderColor: '#e74c3c',
+                        backgroundColor: '#e74c3c',
+                        pointRadius: 5,
+                        showLine: false,
+                        data: []
+                    },
+                    {
+                        label: '切线',
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        showLine: true,
+                        fill: false,
+                        data: []
+                    },
+                    {
+                        label: '割线',
+                        borderColor: '#2ecc71',
+                        backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        showLine: true,
+                        fill: false,
+                        data: []
+                    },
+                    {
+                        label: 'Δx 变化点',
+                        borderColor: '#9b59b6',
+                        backgroundColor: '#9b59b6',
+                        pointRadius: 4,
+                        showLine: false,
+                        data: []
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'center',
+                        title: {
+                            display: true,
+                            text: 'x'
+                        },
+                        grid: {
+                            color: '#eee'
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        position: 'center',
+                        title: {
+                            display: true,
+                            text: 'f(x)'
+                        },
+                        grid: {
+                            color: '#eee'
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                }
+            }
+        });
+
+        // 更新图表函数
+        function updateCharts() {
+            updateFunctionChart();
+            updateLimitChart();
+            updateContinuityChart();
+            updateApplicationChart();
+        }
+
+        // 只更新当前活动部分的图表
+        function updateActiveCharts() {
+            const activeSection = document.querySelector('.content-section.active');
+            if (!activeSection) return;
+
+            switch(activeSection.id) {
+                case 'functions':
+                    updateFunctionChart();
+                    break;
+                case 'limits':
+                    updateLimitChart();
+                    break;
+                case 'continuity':
+                    updateContinuityChart();
+                    break;
+                case 'applications':
+                    updateApplicationChart();
+                    break;
+            }
+        }
+
+        // 更新函数图表
+        function updateFunctionChart() {
+            // 获取当前参数值
+            const a = parseFloat(document.getElementById('paramA').value);
+            const b = parseFloat(document.getElementById('paramB').value);
+            const functionType = document.getElementById('functionType').value;
+
+            // 生成数据点
+            const data = [];
+            for (let x = -10; x <= 10; x += 0.1) {
+                let y;
+
+                switch(functionType) {
+                    case 'linear':
+                        y = a * x + b;
+                        break;
+                    case 'quadratic':
+                        y = a * x * x + b * x;
+                        break;
+                    case 'sin':
+                        y = a * Math.sin(b * x);
+                        break;
+                    case 'exp':
+                        y = a * Math.exp(b * x);
+                        break;
+                }
+
+                data.push({x, y});
+            }
+
+            // 更新图表
+            functionChart.data.datasets[0].data = data;
+            functionChart.update();
+        }
+
+        // 更新极限图表
+        function updateLimitChart() {
+            const limitFunction = document.getElementById('limitFunction').value;
+            const approachment = document.getElementById('approachment').value;
+            const epsilon = parseFloat(document.getElementById('epsilon').value);
+
+            let func, limitPoint, limitValue, holeAt;
+
+            // 根据选择的函数设置参数
+            switch(limitFunction) {
+                case 'simple':
+                    // f(x) = (x² - 1)/(x - 1) = x + 1 (当x≠1)
+                    func = x => x !== 1 ? (x*x - 1)/(x - 1) : NaN;
+                    limitPoint = 1;
+                    limitValue = 2;
+                    holeAt = {x: 1, y: 2};
+                    break;
+                case 'sinx/x':
+                    // f(x) = sin(x)/x
+                    func = x => x !== 0 ? Math.sin(x)/x : 1;
+                    limitPoint = 0;
+                    limitValue = 1;
+                    holeAt = {x: 0, y: 1};
+                    break;
+                case 'discontinuous':
+                    // 分段函数: x<0时=-1, x=0时=0, x>0时=1
+                    func = x => {
+                        if (x < 0) return -1;
+                        if (x === 0) return 0;
+                        return 1;
+                    };
+                    limitPoint = 0;
+                    limitValue = null; // 双侧极限不存在
+                    break;
+            }
+
+            // 生成函数曲线数据
+            const functionData = [];
+            const approachData = [];
+            const limitData = [];
+
+            // 绘制函数曲线
+            let startX = -3, endX = 3;
+            if (limitFunction === 'simple') {
+                startX = -1;
+                endX = 3;
+            }
+
+            for (let x = startX; x <= endX; x += 0.05) {
+                const y = func(x);
+                if (!isNaN(y)) {
+                    functionData.push({x, y});
+                }
+            }
+
+            // 添加趋近点
+            if (limitValue !== null) {
+                // 添加极限点
+                limitData.push({x: limitPoint, y: limitValue});
+
+                // 添加趋近点
+                if (appointment === 'both' || approachment === 'left') {
+                    for (let x = limitPoint - epsilon; x < limitPoint; x += epsilon/5) {
+                        const y = func(x);
+                        if (!isNaN(y)) {
+                            approachData.push({x, y});
+                        }
+                    }
+                }
+
+                if (appointment === 'both' || approachment === 'right') {
+                    for (let x = limitPoint + epsilon; x > limitPoint; x -= epsilon/5) {
+                        const y = func(x);
+                        if (!isNaN(y)) {
+                            approachData.push({x, y});
+                        }
+                    }
+                }
+            }
+
+            // 更新图表
+            limitChart.data.datasets[0].data = functionData;
+            limitChart.data.datasets[1].data = approachData;
+            limitChart.data.datasets[2].data = limitValue !== null ? [{
+                x: limitPoint,
+                y: limitValue
+            }] : [];
+
+            // 如果有可去间断点（空洞），在相应位置添加一个点
+            if (holeAt && limitFunction !== 'discontinuous') {
+                limitChart.data.datasets[1].data.push({
+                    x: holeAt.x,
+                    y: holeAt.y,
+                    pointStyle: 'circle',
+                    radius: 5,
+                    backgroundColor: 'white',
+                    borderColor: '#e74c3c',
+                    borderWidth: 2
+                });
+            }
+
+            limitChart.update();
+        }
+
+        // 更新连续性图表
+        function updateContinuityChart() {
+            const continuityType = document.getElementById('continuityType').value;
+
+            let func, discontinuousPoints = [];
+
+            switch(continuityType) {
+                case 'continuous':
+                    // 连续函数: f(x) = x²
+                    func = x => x * x;
+                    break;
+                case 'jump':
+                    // 跳跃间断: x<0时=-1, x>=0时=1
+                    func = x => x < 0 ? -1 : 1;
+                    discontinuousPoints.push({x: 0, left: -1, right: 1});
+                    break;
+                case 'removable':
+                    // 可去间断: f(x) = (x² - 1)/(x - 1) = x + 1 (当x≠1)
+                    func = x => x !== 1 ? (x*x - 1)/(x - 1) : 0.5; // 在x=1处定义不同的值
+                    discontinuousPoints.push({x: 1, actual: 0.5, limit: 2});
+                    break;
+                case 'infinite':
+                    // 无穷间断: f(x) = 1/x
+                    func = x => x !== 0 ? 1/x : NaN;
+                    discontinuousPoints.push({x: 0});
+                    break;
+            }
+
+            // 生成函数曲线数据
+            const functionData = [];
+            const discontinuousData = [];
+
+            // 绘制函数曲线
+            const startX = -2, endX = 2;
+            for (let x = startX; x <= endX; x += 0.05) {
+                const y = func(x);
+                if (!isNaN(y) && Math.abs(y) < 10) { // 过滤掉无穷大的点
+                    functionData.push({x, y});
+                }
+            }
+
+            // 添加间断点
+            discontinuousPoints.forEach(point => {
+                if (continuityType === 'jump') {
+                    // 跳跃间断：左右极限都存在但不相等
+                    discontinuousData.push({x: point.x, y: point.left});
+                    discontinuousData.push({x: point.x, y: point.right});
+                } else if (continuityType === 'removable') {
+                    // 可去间断：极限存在但函数值不等于极限值或函数未定义
+                    discontinuousData.push({x: point.x, y: point.actual});
+                    // 添加一个空心圆表示极限值
+                    discontinuousData.push({
+                        x: point.x,
+                        y: point.limit,
+                        pointStyle: 'circle',
+                        radius: 5,
+                        backgroundColor: 'white',
+                        borderColor: '#e74c3c',
+                        borderWidth: 2
+                    });
+                } else if (continuityType === 'infinite') {
+                    // 无穷间断：添加一个点表示间断点
+                    discontinuousData.push({x: point.x, y: 0});
+                }
+            });
+
+            // 更新图表
+            continuityChart.data.datasets[0].data = functionData;
+            continuityChart.data.datasets[1].data = discontinuousData;
+            continuityChart.update();
+        }
+
+        // 更新应用图表
+        function updateApplicationChart() {
+            const appFunction = document.getElementById('appFunction').value;
+            const tangentPoint = parseFloat(document.getElementById('tangentPoint').value);
+            const delta = parseFloat(document.getElementById('delta').value);
+
+            let func, derivative;
+
+            // 根据选择的函数设置函数和导数
+            switch(appFunction) {
+                case 'quadratic':
+                    func = x => x * x;
+                    derivative = x => 2 * x; // f'(x) = 2x
+                    break;
+                case 'cubic':
+                    func = x => x * x * x - 2 * x;
+                    derivative = x => 3 * x * x - 2; // f'(x) = 3x² - 2
+                    break;
+                case 'sin':
+                    func = x => Math.sin(x);
+                    derivative = x => Math.cos(x); // f'(x) = cos(x)
+                    break;
+            }
+
+            // 生成函数曲线数据
+            const functionData = [];
+            const tangentPointData = [];
+            const tangentLineData = [];
+            const secantLineData = [];
+            const deltaPointData = [];
+
+            // 绘制函数曲线
+            const startX = -3, endX = 3;
+            for (let x = startX; x <= endX; x += 0.1) {
+                const y = func(x);
+                functionData.push({x, y});
+            }
+
+            // 计算切点和切线
+            const y0 = func(tangentPoint);
+            const slope = derivative(tangentPoint);
+
+            // 添加切点
+            tangentPointData.push({x: tangentPoint, y: y0});
+
+            // 生成切线数据 (显示切线左右各1单位)
+            for (let x = tangentPoint - 1; x <= tangentPoint + 1; x += 0.1) {
+                const y = y0 + slope * (x - tangentPoint);
+                tangentLineData.push({x, y});
+            }
+
+            // 计算和绘制割线
+            const x1 = tangentPoint + delta;
+            const y1 = func(x1);
+            const secantSlope = (y1 - y0) / delta;
+
+            // 添加Δx变化点
+            deltaPointData.push({x: tangentPoint, y: y0});
+            deltaPointData.push({x: x1, y: y1});
+
+            // 生成割线数据
+            for (let x = tangentPoint - 1; x <= x1 + 1; x += 0.1) {
+                const y = y0 + secantSlope * (x - tangentPoint);
+                secantLineData.push({x, y});
+            }
+
+            // 更新斜率信息
+            document.getElementById('slopeInfo').innerHTML =
+                `在点 x = ${tangentPoint.toFixed(2)} 处:<br>
+                 函数值 f(${tangentPoint.toFixed(2)}) = ${y0.toFixed(4)}<br>
+                 切线斜率 f'(${tangentPoint.toFixed(2)}) = ${slope.toFixed(4)}<br>
+                 割线斜率 (Δy/Δx) = ${secantSlope.toFixed(4)} (Δx = ${delta.toFixed(2)})`;
+
+            // 更新图表
+            applicationChart.data.datasets[0].data = functionData;
+            applicationChart.data.datasets[1].data = tangentPointData;
+            applicationChart.data.datasets[2].data = tangentLineData;
+            applicationChart.data.datasets[3].data = secantLineData;
+            applicationChart.data.datasets[4].data = deltaPointData;
+            applicationChart.update();
+        }
+
+        // 初始化更新
+        updateCharts();
+
+        // 动画演示按钮 - 极限动画
+        document.getElementById('animateLimit').addEventListener('click', function() {
+            const epsilonSlider = document.getElementById('epsilon');
+            let epsilon = 0.5;
+
+            // 设置初始值
+            epsilonSlider.value = epsilon;
+            document.getElementById('epsilonValue').textContent = epsilon.toFixed(2);
+
+            // 创建动画循环
+            const animation = setInterval(() => {
+                epsilon -= 0.02;
+                if (epsilon <= 0.05) {
+                    clearInterval(animation);
+                    epsilon = 0.05;
+                }
+
+                epsilonSlider.value = epsilon;
+                document.getElementById('epsilonValue').textContent = epsilon.toFixed(2);
+                updateLimitChart();
+            }, 50);
+        });
+
+        // 中间值定理演示
+        document.getElementById('demoIVT').addEventListener('click', function() {
+            const ivtFunction = document.getElementById('ivtFunction').value;
+            const a = parseFloat(document.getElementById('ivtA').value);
+            const b = parseFloat(document.getElementById('ivtB').value);
+            const y = parseFloat(document.getElementById('ivtY').value);
+
+            let func;
+
+            // 根据选择的函数设置函数
+            switch(ivtFunction) {
+                case 'poly':
+                    func = x => x * x * x - 3 * x; // f(x) = x³ - 3x
+                    break;
+                case 'sin':
+                    func = x => Math.sin(x);
+                    break;
+            }
+
+            const fa = func(a);
+            const fb = func(b);
+
+            // 检查是否满足中间值定理条件
+            if ((y >= fa && y <= fb) || (y <= fa && y >= fb)) {
+                // 使用二分法近似求解c
+                let left = a;
+                let right = b;
+                let c, fc;
+
+                for (let i = 0; i < 20; i++) {
+                    c = (left + right) / 2;
+                    fc = func(c);
+
+                    if ((fc >= y && func(left) <= y) || (fc <= y && func(left) >= y)) {
+                        right = c;
+                    } else {
+                        left = c;
+                    }
+                }
+
+                document.getElementById('ivtResult').innerHTML =
+                    `f(${a.toFixed(2)}) = ${fa.toFixed(4)}, f(${b.toFixed(2)}) = ${fb.toFixed(4)}<br>
+                     存在 c ∈ [${a.toFixed(2)}, ${b.toFixed(2)}] 使得 f(${c.toFixed(4)}) ≈ ${fc.toFixed(4)} ≈ ${y.toFixed(2)}`;
+            } else {
+                document.getElementById('ivtResult').innerHTML =
+                    `y = ${y.toFixed(2)} 不在 f(${a.toFixed(2)}) = ${fa.toFixed(4)} 和 f(${b.toFixed(2)}) = ${fb.toFixed(4)} 之间<br>
+                     不满足中间值定理条件`;
+            }
+        });
+
+        // 切线显示按钮
+        document.getElementById('showTangent').addEventListener('click', function() {
+            // 已经集成在updateApplicationChart中，这里只需触发更新
+            updateApplicationChart();
+        });
+    </script>
+</body>
+</html>
